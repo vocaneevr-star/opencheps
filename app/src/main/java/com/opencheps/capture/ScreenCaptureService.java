@@ -237,26 +237,23 @@ BoardDetector.Board board = BoardDetector.locate(bmp);
 if (board == null) {
     lostBoardCount++;
 
-    // Keep tracking the last board during move animations.
-    if (lastKnownBoard != null && lostBoardCount <= 12) {
+    // Keep the last stable board geometry if detection briefly fails.
+    if (lastKnownBoard != null) {
         board = lastKnownBoard;
         if (lostBoardCount == 1) {
-            panelStatus("Tracking board through animation…");
+            panelStatus("Tracking last known board…");
         }
     } else {
-        if (lostBoardCount < LOST_BOARD_THRESHOLD + 12) {
-            if (lostBoardCount == 1) {
-                panelStatus("Looking for board…");
-            }
-            return;
+        if (lostBoardCount == 1) {
+            panelStatus("Looking for board…");
         }
-        panelStatus("Board lost (" + lostBoardCount + ")");
-        OverlayService.clearAll();
+        panelStatus("Board not detected yet");
         return;
     }
 } else {
     lostBoardCount = 0;
     lastKnownBoard = board;
+}
 }
 
             Rect screenBounds = boardBoundsOnScreen(board);
