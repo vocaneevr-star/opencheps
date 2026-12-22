@@ -254,7 +254,7 @@ if (board == null) {
     lostBoardCount = 0;
     lastKnownBoard = board;
 }
-}
+
 
             Rect screenBounds = boardBoundsOnScreen(board);
             OverlayService.setBoardBounds(screenBounds);
