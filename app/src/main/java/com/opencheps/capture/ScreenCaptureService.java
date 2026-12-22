@@ -231,20 +231,34 @@ public class ScreenCaptureService extends Service {
             img.close();
             img = null;
 
-            BoardDetector.Board board = BoardDetector.locate(bmp);
+            
+BoardDetector.Board board = BoardDetector.locate(bmp);
 
-            if (board == null) {
-                lostBoardCount++;
-                if (lostBoardCount < LOST_BOARD_THRESHOLD) {
-                    if (lostBoardCount == 1) panelStatus("Looking for board…");
-                    return;
-                }
-                panelStatus("Board lost (" + lostBoardCount + ")");
-                OverlayService.clearAll();
-                return;
+if (board == null) {
+    lostBoardCount++;
+
+    // Keep tracking the last board during move animations.
+    if (lastKnownBoard != null && lostBoardCount <= 12) {
+        board = lastKnownBoard;
+        if (lostBoardCount == 1) {
+            panelStatus("Tracking board through animation…");
+        }
+    } else {
+        if (lostBoardCount < LOST_BOARD_THRESHOLD + 12) {
+            if (lostBoardCount == 1) {
+                panelStatus("Looking for board…");
             }
-            lostBoardCount = 0;
-            lastKnownBoard = board;
+            return;
+        }
+        panelStatus("Board lost (" + lostBoardCount + ")");
+        OverlayService.clearAll();
+        return;
+    }
+} else {
+    lostBoardCount = 0;
+    lastKnownBoard = board;
+}
+
             Rect screenBounds = boardBoundsOnScreen(board);
             OverlayService.setBoardBounds(screenBounds);
 
